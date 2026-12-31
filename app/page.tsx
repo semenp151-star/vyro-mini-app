@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Activity, ArrowLeft, BarChart3, CalendarDays, Check, ChevronRight, ClipboardList, Database, Edit3, FlaskConical, Home, Plus, Search, Settings, Snowflake, Trash2, Waves, X } from "lucide-react";
+import { Activity, ArrowLeft, BarChart3, BookOpen, CalendarDays, Check, ChevronRight, ClipboardList, Database, Edit3, FlaskConical, Home, Plus, Search, Settings, Snowflake, Trash2, Waves, X } from "lucide-react";
 import { getTests, removeTest, saveTest, type TestKind, type TestRecord } from "@/lib/vyro-storage";
+import EquipmentLibrary from "@/app/components/EquipmentLibrary";
 
 const kindLabels: Record<TestKind, string> = {
   powder: "Испытание порошка",
@@ -128,6 +129,7 @@ export default function HomePage() {
 
       {tab === "Поиск" && !formOpen && <section className="page-heading"><div className="eyebrow">PERSONAL DATA</div><h1>Поиск испытаний</h1><p>Поиск по сохранённой базе VYRO.</p><div className="search-wrap"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Порошок, город, трасса, снег…"/></div><button className="primary-button" onClick={() => setTab("Испытания")}>Показать {filtered.length} результатов <ChevronRight size={17}/></button></section>}
       {tab === "Статистика" && !formOpen && <section className="page-heading"><div className="eyebrow">ANALYTICS</div><h1>Статистика</h1><p>Только по реально сохранённым испытаниям. Рекомендации появятся после накопления данных.</p><div className="stats-grid"><div className="stat-card"><span>ИСПЫТАНИЯ</span><strong>{count}</strong></div><div className="stat-card"><span>СРЕДНЕЕ СКОЛЬЖЕНИЕ</span><strong>{average}</strong></div></div><div className="empty-state"><BarChart3 size={30}/><strong>{count ? "Данные будут расширены" : "Недостаточно данных"}</strong><span>VYRO не создаёт фиктивные рейтинги и TOP-5.</span></div></section>}
+      {tab === "Справочники" && !formOpen && <EquipmentLibrary />}
       {tab === "Профиль" && !formOpen && <section className="page-heading"><div className="eyebrow">VYRO / DEVICE</div><h1>Профиль</h1><p>Локальная база этого браузера.</p><div className="info-panel"><strong>Хранение данных</strong><span>Испытания сохраняются в IndexedDB на текущем устройстве и в текущем браузере. Очистка данных браузера может удалить локальные записи.</span></div><div className="info-panel"><strong>Синхронизация</strong><span>Облачная синхронизация, аккаунты участников и администратор будут подключены отдельным этапом.</span></div></section>}
 
       {formOpen && <section className="form-page"><div className="form-header"><button className="back-button" onClick={() => setFormOpen(false)}><ArrowLeft size={18}/> Назад</button><span className="eyebrow">{editing ? "EDIT TEST" : "NEW TEST"}</span></div><h1>{editing ? "Редактирование" : "Новое испытание"}</h1><div className="kind-switch">{(["powder","skis","combo"] as TestKind[]).map(k => <button key={k} className={form.kind === k ? "kind-option active" : "kind-option"} onClick={() => setForm(f => ({...f,kind:k}))}>{k === "powder" ? "Порошок" : k === "skis" ? "Лыжи" : "Лыжи + порошок"}</button>)}</div>
@@ -151,7 +153,7 @@ export default function HomePage() {
       </section>}
 
       {notice && <div className="toast"><Check size={16}/>{notice}</div>}
-      <nav className="bottom-nav">{[{label:"Главная",icon:Home},{label:"Испытания",icon:ClipboardList},{label:"Поиск",icon:Search},{label:"Статистика",icon:BarChart3},{label:"Профиль",icon:Settings}].map(item=>{const Icon=item.icon;return <button key={item.label} className={tab===item.label?"nav-item active":"nav-item"} onClick={()=>{setFormOpen(false);setTab(item.label);}}><Icon size={20}/><span>{item.label}</span></button>;})}</nav>
+      <nav className="bottom-nav">{[{label:"Главная",icon:Home},{label:"Испытания",icon:ClipboardList},{label:"Поиск",icon:Search},{label:"Статистика",icon:BarChart3},{label:"Справочники",icon:BookOpen},{label:"Профиль",icon:Settings}].map(item=>{const Icon=item.icon;return <button key={item.label} className={tab===item.label?"nav-item active":"nav-item"} onClick={()=>{setFormOpen(false);setTab(item.label);}}><Icon size={20}/><span>{item.label}</span></button>;})}</nav>
     </main>
   );
 }
