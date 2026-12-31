@@ -39,7 +39,12 @@ export default function HomePage() {
     catch (e) { setError(e instanceof Error ? e.message : "Ошибка локальной базы."); }
     finally { setLoading(false); }
   }
-  useEffect(() => {\n    void refresh();\n    if ("serviceWorker" in navigator) {\n      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);\n    }\n  }, []);
+  useEffect(() => {
+    void refresh();
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+  }, []);
 
   const filtered = useMemo(() => records.filter((r) => {
     const matchesKind = kindFilter === "all" || r.kind === kindFilter;
