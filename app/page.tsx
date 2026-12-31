@@ -43,14 +43,20 @@ export default function HomePage() {
     catch (e) { setError(e instanceof Error ? e.message : "Ошибка локальной базы."); }
     finally { setLoading(false); }
   }
-  useEffect(() => {
-    void refresh();
-    void Promise.all([getPowders(), getSkiPairs()]).then(([powderRows, skiRows]) => {
+  async function refreshCatalogs() {
+    try {
+      const [powderRows, skiRows] = await Promise.all([getPowders(), getSkiPairs()]);
       setPowderCatalog(powderRows);
       setSkiCatalog(skiRows);
-    }).catch(e => {
+      setCatalogLoading(false);
+    } catch (e) {
       setError(e instanceof Error ? e.message : "Не удалось загрузить справочники.");
-    }).finally(() => setCatalogLoading(false));
+      setCatalogLoading(false);
+    }
+  }
+  useEffect(() => {
+    void refresh();
+    void refreshCatalogs();
     if ("serviceWorker" in navigator) {
       void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
@@ -63,9 +69,11 @@ export default function HomePage() {
   }), [records, kindFilter, query]);
 
   function openNew(kind: TestKind) {
+    void refreshCatalogs();
     setEditing(null); setForm({ ...emptyForm(), kind }); setError(""); setFormOpen(true); setTab("Испытания");
   }
   function openEdit(record: TestRecord) {
+    void refreshCatalogs();
     setEditing(record); setForm({ ...record }); setError(""); setFormOpen(true);
   }
   async function submitForm(e: FormEvent<HTMLFormElement>) {
