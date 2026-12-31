@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Activity, ArrowLeft, BarChart3, CalendarDays, Check, ChevronRight, ClipboardList, Database, Edit3, FlaskConical, Home, Plus, Search, Settings, Snowflake, Trash2, Waves, X } from "lucide-react";
 import { getTests, removeTest, saveTest, type TestKind, type TestRecord } from "@/lib/vyro-storage";
 
@@ -39,7 +39,7 @@ export default function HomePage() {
     catch (e) { setError(e instanceof Error ? e.message : "Ошибка локальной базы."); }
     finally { setLoading(false); }
   }
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => {\n    void refresh();\n    if ("serviceWorker" in navigator) {\n      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);\n    }\n  }, []);
 
   const filtered = useMemo(() => records.filter((r) => {
     const matchesKind = kindFilter === "all" || r.kind === kindFilter;
@@ -53,7 +53,7 @@ export default function HomePage() {
   function openEdit(record: TestRecord) {
     setEditing(record); setForm({ ...record }); setError(""); setFormOpen(true);
   }
-  async function submitForm(e: React.FormEvent<HTMLFormElement>) {
+  async function submitForm(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!form.city.trim()) { setError("Укажи город — это обязательное поле."); return; }
     if ((form.kind === "powder" || form.kind === "combo") && !form.powder.trim()) { setError("Укажи название порошка."); return; }
