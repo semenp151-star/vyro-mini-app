@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Activity, ArrowLeft, BarChart3, BookOpen, CalendarDays, Check, ChevronRight, ClipboardList, Database, Edit3, FlaskConical, Home, Plus, Search, Settings, Snowflake, Trash2, Waves, X } from "lucide-react";
-import { getTests, removeTest, saveTest, type TestKind, type TestRecord } from "@/lib/vyro-storage";
+import { getTests, getPowders, getSkiPairs, removeTest, saveTest, type PowderRecord, type SkiPairRecord, type TestKind, type TestRecord } from "@/lib/vyro-storage";
 import EquipmentLibrary from "@/app/components/EquipmentLibrary";
 
 const kindLabels: Record<TestKind, string> = {
@@ -25,6 +25,9 @@ const emptyForm = (): Omit<TestRecord, "id" | "createdAt" | "updatedAt"> => {
 
 export default function HomePage() {
   const [records, setRecords] = useState<TestRecord[]>([]);
+  const [powderCatalog, setPowderCatalog] = useState<PowderRecord[]>([]);
+  const [skiCatalog, setSkiCatalog] = useState<SkiPairRecord[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState("Главная");
   const [kindFilter, setKindFilter] = useState<"all" | TestKind>("all");
@@ -42,6 +45,12 @@ export default function HomePage() {
   }
   useEffect(() => {
     void refresh();
+    void Promise.all([getPowders(), getSkiPairs()]).then(([powderRows, skiRows]) => {
+      setPowderCatalog(powderRows);
+      setSkiCatalog(skiRows);
+    }).catch(e => {
+      setError(e instanceof Error ? e.message : "Не удалось загрузить справочники.");
+    }).finally(() => setCatalogLoading(false));
     if ("serviceWorker" in navigator) {
       void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
@@ -86,6 +95,7 @@ export default function HomePage() {
   const count = records.length;
   const powders = new Set(records.map(r => r.powder.trim()).filter(Boolean)).size;
   const average = count ? (records.reduce((sum, r) => sum + r.glideRating, 0) / count).toFixed(1) : "—";
+  const matchingSkiCatalog = skiCatalog.filter(pair => pair.style === form.style);
 
   return (
     <main className="app-shell">
@@ -139,8 +149,8 @@ export default function HomePage() {
           <label>Город *<input value={form.city} onChange={e=>setForm(f=>({...f,city:e.target.value}))} placeholder="Например, Иматра" required/></label>
           <label>Трасса<input value={form.track} onChange={e=>setForm(f=>({...f,track:e.target.value}))} placeholder="Название трассы или участка"/></label>
           <label>Стиль лыж<select value={form.style} onChange={e=>setForm(f=>({...f,style:e.target.value as TestRecord["style"]}))}><option>Конёк</option><option>Классика</option></select></label>
-          {(form.kind === "powder" || form.kind === "combo") && <label>Название порошка *<input value={form.powder} onChange={e=>setForm(f=>({...f,powder:e.target.value}))} placeholder="Производитель и модель" required/></label>}
-          {(form.kind === "skis" || form.kind === "combo") && <label>Пара лыж *<input value={form.skiPair} onChange={e=>setForm(f=>({...f,skiPair:e.target.value}))} placeholder="Название или номер пары" required/></label>}
+          {(form.kind === "powder" || form.kind === "combo") && <label>Порошок *<select value={form.powder} onChange={e=>setForm(f=>({...f,powder:e.target.value}))} required><option value="">Выбери порошок из справочника</option>{form.powder && !powderCatalog.some(item=>item.name===form.powder) && <option value={form.powder}>{form.powder} · сохранённое название</option>}{powderCatalog.map(item=><option key={item.id} value={item.name}>{item.name}{item.manufacturer ? ` · ${item.manufacturer}` : ""}{item.series ? ` / ${item.series}` : ""}</option>)}</select>{catalogLoading ? <small>Загружаем каталог порошков…</small> : powderCatalog.length===0 ? <small>Каталог пуст. Сначала добавь порошок во вкладке «Справочники».</small> : <small>Доступно порошков: {powderCatalog.length}</small>}</label>}
+          {(form.kind === "skis" || form.kind === "combo") && <label>Пара лыж *<select value={form.skiPair} onChange={e=>setForm(f=>({...f,skiPair:e.target.value}))} required><option value="">Выбери пару лыж из паспорта</option>{form.skiPair && !skiCatalog.some(item=>item.name===form.skiPair) && <option value={form.skiPair}>{form.skiPair} · сохранённое название</option>}{matchingSkiCatalog.map(item=><option key={item.id} value={item.name}>{item.name}{item.brand ? ` · ${item.brand}` : ""}{item.model ? ` / ${item.model}` : ""}{item.lengthCm ? ` · ${item.lengthCm} см` : ""}</option>)}</select>{catalogLoading ? <small>Загружаем паспорта лыж…</small> : matchingSkiCatalog.length===0 ? <small>Нет пар с типом «{form.style}». Добавь подходящую пару во вкладке «Справочники».</small> : <small>Показаны пары для стиля «{form.style}» · {matchingSkiCatalog.length}</small>}</label>}
           <div className="form-section-title">УСЛОВИЯ СНЕГА И ПОГОДЫ</div>
           <div className="field-grid"><label>Температура воздуха, °C<input inputMode="decimal" value={form.airTemp} onChange={e=>setForm(f=>({...f,airTemp:e.target.value}))} placeholder="-5"/></label><label>Температура снега, °C<input inputMode="decimal" value={form.snowTemp} onChange={e=>setForm(f=>({...f,snowTemp:e.target.value}))} placeholder="-7"/></label><label>Влажность, %<input inputMode="decimal" value={form.humidity} onChange={e=>setForm(f=>({...f,humidity:e.target.value}))} placeholder="75"/></label><label>Тип снега<input value={form.snowType} onChange={e=>setForm(f=>({...f,snowType:e.target.value}))} placeholder="Свежий, старый…"/></label></div>
           <label>Структура снега<input value={form.snowStructure} onChange={e=>setForm(f=>({...f,snowStructure:e.target.value}))} placeholder="Крупный, мелкий, зернистый…"/></label>
