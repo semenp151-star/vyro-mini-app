@@ -21,6 +21,7 @@ export default function EquipmentLibrary() {
   const [active, setActive] = useState<CatalogTab>("skis");
   const [skis, setSkis] = useState<SkiPairRecord[]>([]);
   const [powders, setPowders] = useState<PowderRecord[]>([]);
+  const [powderQuery, setPowderQuery] = useState("");
   const [skiForm, setSkiForm] = useState(blankSki);
   const [powderForm, setPowderForm] = useState(blankPowder);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -43,6 +44,11 @@ export default function EquipmentLibrary() {
   }
 
   useEffect(() => { void refresh(); }, []);
+
+  const filteredPowders = powders.filter(item =>
+    [item.name, item.manufacturer, item.series, item.description, item.qrCode]
+      .join(" ").toLocaleLowerCase().includes(powderQuery.trim().toLocaleLowerCase())
+  );
 
   function newEntry() {
     setEditingId(null);
@@ -164,6 +170,7 @@ export default function EquipmentLibrary() {
         </div>
       ) : (
         <>
+          {active === "powders" && <div className="search-wrap"><input value={powderQuery} onChange={e => setPowderQuery(e.target.value)} placeholder="Поиск по названию, производителю, серии…"/></div>}
           <div className="catalog-toolbar">
             <span>{active === "skis" ? "МОИ ПАРЫ ЛЫЖ" : "МОИ ПОРОШКИ"}</span>
             <button className="catalog-add" onClick={newEntry}><Plus size={16}/> Добавить</button>
@@ -180,7 +187,7 @@ export default function EquipmentLibrary() {
               </article>
             ))}</div> : <div className="empty-state"><Bike size={29}/><strong>Пока нет пар лыж</strong><span>Добавь первую пару — создай её паспорт.</span></div>
           ) : (
-            powders.length ? <div className="catalog-list">{powders.map(item => (
+            filteredPowders.length ? <div className="catalog-list">{filteredPowders.map(item => (
               <article className="catalog-card" key={item.id}>
                 <div className="catalog-card-top"><div className="catalog-card-icon"><FlaskConical size={19}/></div><div className="catalog-card-title"><strong>{item.name}</strong><span>{[item.manufacturer,item.series].filter(Boolean).join(" · ") || "Производитель не указан"}</span></div></div>
                 {(item.minTempC || item.maxTempC) && <div className="catalog-details">Рабочий диапазон: {item.minTempC || "—"}…{item.maxTempC || "—"} °C</div>}
@@ -189,7 +196,7 @@ export default function EquipmentLibrary() {
                 {item.qrCode && <div className="catalog-details">QR / артикул: {item.qrCode}</div>}
                 <div className="record-actions"><button onClick={() => editPowder(item)}><Edit3 size={14}/> Изменить</button><button className="delete-action" onClick={() => void deletePowder(item)}><Trash2 size={14}/> Удалить</button></div>
               </article>
-            ))}</div> : <div className="empty-state"><FlaskConical size={29}/><strong>Каталог пока пуст</strong><span>Добавь порошки, чтобы вести единый справочник.</span></div>
+            ))}</div> : <div className="empty-state"><FlaskConical size={29}/><strong>{powders.length ? "Ничего не найдено" : "Каталог пока пуст"}</strong><span>{powders.length ? "Попробуй изменить поисковый запрос." : "Добавь порошки, чтобы вести единый справочник."}</span></div>
           )}
         </>
       )}
