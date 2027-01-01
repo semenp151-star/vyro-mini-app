@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Activity, ArrowLeft, BarChart3, BookOpen, CalendarDays, Check, ChevronRight, ClipboardList, Database, Edit3, FlaskConical, Home, Plus, Search, Settings, Snowflake, Trash2, Waves, X } from "lucide-react";
-import { getTests, getPowders, getSkiPairs, removeTest, saveTest, type PowderRecord, type SkiPairRecord, type TestKind, type TestRecord } from "@/lib/vyro-storage";
+import { getTests, getPowders, getSkiPairs, removeTest, savePowder, saveTest, type PowderRecord, type SkiPairRecord, type TestKind, type TestRecord } from "@/lib/vyro-storage";
 import EquipmentLibrary from "@/app/components/EquipmentLibrary";
 
 const kindLabels: Record<TestKind, string> = {
