@@ -87,6 +87,16 @@ export default function HomePage() {
       createdAt: editing?.createdAt ?? now, updatedAt: now,
     };
     try {
+      if ((form.kind === "powder" || form.kind === "combo") && form.powder.trim() &&
+          !powderCatalog.some(item => item.name.trim().toLocaleLowerCase() === form.powder.trim().toLocaleLowerCase())) {
+        const powderName = form.powder.trim();
+        await savePowder({
+          id: crypto.randomUUID(), name: powderName, manufacturer: "", series: "",
+          minTempC: "", maxTempC: "", description: "", stockAmount: "",
+          stockUnit: "г", qrCode: "", createdAt: now, updatedAt: now,
+        });
+        await refreshCatalogs();
+      }
       await saveTest(record);
       await refresh();
       setFormOpen(false); setEditing(null);
@@ -157,7 +167,7 @@ export default function HomePage() {
           <label>Город *<input value={form.city} onChange={e=>setForm(f=>({...f,city:e.target.value}))} placeholder="Например, Иматра" required/></label>
           <label>Трасса<input value={form.track} onChange={e=>setForm(f=>({...f,track:e.target.value}))} placeholder="Название трассы или участка"/></label>
           <label>Стиль лыж<select value={form.style} onChange={e=>setForm(f=>({...f,style:e.target.value as TestRecord["style"]}))}><option>Конёк</option><option>Классика</option></select></label>
-          {(form.kind === "powder" || form.kind === "combo") && <label>Порошок *<select value={form.powder} onChange={e=>setForm(f=>({...f,powder:e.target.value}))} required><option value="">Выбери порошок из справочника</option>{form.powder && !powderCatalog.some(item=>item.name===form.powder) && <option value={form.powder}>{form.powder} · сохранённое название</option>}{powderCatalog.map(item=><option key={item.id} value={item.name}>{item.name}{item.manufacturer ? ` · ${item.manufacturer}` : ""}{item.series ? ` / ${item.series}` : ""}</option>)}</select>{catalogLoading ? <small>Загружаем каталог порошков…</small> : powderCatalog.length===0 ? <small>Каталог пуст. Сначала добавь порошок во вкладке «Справочники».</small> : <small>Доступно порошков: {powderCatalog.length}</small>}</label>}
+          {(form.kind === "powder" || form.kind === "combo") && <label>Порошок *<input list="vyro-powder-options" value={form.powder} onChange={e=>setForm(f=>({...f,powder:e.target.value}))} placeholder="Начни вводить название или выбери из списка" required/><datalist id="vyro-powder-options">{powderCatalog.map(item=><option key={item.id} value={item.name}>{[item.manufacturer,item.series].filter(Boolean).join(" · ")}</option>)}</datalist>{catalogLoading ? <small>Загружаем каталог порошков…</small> : powderCatalog.length===0 ? <small>Каталог пока пуст. Введи название вручную — после сохранения испытания порошок автоматически появится в справочнике.</small> : <small>Поиск по каталогу: {powderCatalog.length} порошков. Можно также ввести новое название — оно сохранится в справочнике после испытания.</small>}</label>}
           {(form.kind === "skis" || form.kind === "combo") && <label>Пара лыж *<select value={form.skiPair} onChange={e=>setForm(f=>({...f,skiPair:e.target.value}))} required><option value="">Выбери пару лыж из паспорта</option>{form.skiPair && !skiCatalog.some(item=>item.name===form.skiPair) && <option value={form.skiPair}>{form.skiPair} · сохранённое название</option>}{matchingSkiCatalog.map(item=><option key={item.id} value={item.name}>{item.name}{item.brand ? ` · ${item.brand}` : ""}{item.model ? ` / ${item.model}` : ""}{item.lengthCm ? ` · ${item.lengthCm} см` : ""}</option>)}</select>{catalogLoading ? <small>Загружаем паспорта лыж…</small> : matchingSkiCatalog.length===0 ? <small>Нет пар с типом «{form.style}». Добавь подходящую пару во вкладке «Справочники».</small> : <small>Показаны пары для стиля «{form.style}» · {matchingSkiCatalog.length}</small>}</label>}
           <div className="form-section-title">УСЛОВИЯ СНЕГА И ПОГОДЫ</div>
           <div className="field-grid"><label>Температура воздуха, °C<input inputMode="decimal" value={form.airTemp} onChange={e=>setForm(f=>({...f,airTemp:e.target.value}))} placeholder="-5"/></label><label>Температура снега, °C<input inputMode="decimal" value={form.snowTemp} onChange={e=>setForm(f=>({...f,snowTemp:e.target.value}))} placeholder="-7"/></label><label>Влажность, %<input inputMode="decimal" value={form.humidity} onChange={e=>setForm(f=>({...f,humidity:e.target.value}))} placeholder="75"/></label><label>Тип снега<input value={form.snowType} onChange={e=>setForm(f=>({...f,snowType:e.target.value}))} placeholder="Свежий, старый…"/></label></div>
