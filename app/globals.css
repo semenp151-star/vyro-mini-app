@@ -406,3 +406,33 @@ button {
 .catalog-form .submit-button{margin:4px 0 5px}
 .catalog-page .toast button{display:grid;place-items:center;border:0;background:transparent;color:#fff;padding:0;margin-left:4px}
 @media(max-width:390px){.bottom-nav{padding-left:1px;padding-right:1px}.nav-item{font-size:8px;gap:4px}.nav-item svg{width:18px;height:18px}}
+
+
+/* VYRO account and authentication */
+.vyro-auth-shell{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 0%,#343b47 0,#15191f 48%,#101318 100%)}
+.vyro-auth-card{width:min(100%,440px);padding:30px;background:#fff;border-radius:24px;box-shadow:0 24px 80px #0005}
+.vyro-auth-back{display:inline-flex;align-items:center;gap:7px;color:#717985;text-decoration:none;font-size:12px;font-weight:700}
+.vyro-auth-brand{display:flex;align-items:center;gap:11px;margin:28px 0 34px}
+.vyro-auth-mark{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#E6002E;color:white;font-size:29px;font-weight:900;font-style:italic}
+.vyro-auth-brand div{display:grid;gap:3px}
+.vyro-auth-brand b{font-size:23px;letter-spacing:3px}
+.vyro-auth-brand small{font-size:8px;letter-spacing:1.8px;color:#9298A2;font-weight:800}
+.vyro-auth-kicker{font-size:9px;letter-spacing:1.7px;font-weight:900;color:#E6002E}
+.vyro-auth-card h1{font-size:29px;letter-spacing:-1px;margin:10px 0 7px;color:#15191F}
+.vyro-auth-copy{font-size:12px;color:#7B828C;margin:0 0 22px}
+.vyro-auth-switch{display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#F1F2F4;border-radius:12px;margin:20px 0}
+.vyro-auth-switch button{border:0;border-radius:9px;padding:11px;background:transparent;color:#727A85;font-size:11px;font-weight:800}
+.vyro-auth-switch button.active{background:#fff;color:#15191F;box-shadow:0 2px 8px #0000000c}
+.vyro-auth-form{display:grid;gap:15px}
+.vyro-auth-form label{display:grid;gap:8px;color:#555E69;font-size:11px;font-weight:800}
+.vyro-auth-form label span{display:flex;align-items:center;gap:7px}
+.vyro-auth-form input{width:100%;border:1px solid #E1E4E8;border-radius:11px;padding:13px 14px;font:inherit;font-size:13px;color:#15191F;outline:none}
+.vyro-auth-form input:focus{border-color:#E6002E;box-shadow:0 0 0 3px #E6002E16}
+.vyro-auth-submit{border:0;border-radius:12px;background:#E6002E;color:#fff;padding:14px;font-size:12px;font-weight:900;margin-top:3px}
+.vyro-auth-submit:disabled{opacity:.6;cursor:wait}
+.vyro-auth-error,.vyro-auth-message{padding:11px 12px;border-radius:10px;font-size:11px;line-height:1.5}
+.vyro-auth-error{background:#FFF0F2;color:#A8192E;border:1px solid #F0B6BF}
+.vyro-auth-message{background:#EDF8F1;color:#216B42;border:1px solid #C5E7D1}
+.vyro-auth-security{display:flex;align-items:flex-start;gap:9px;margin-top:21px;padding-top:17px;border-top:1px solid #ECEEF1;color:#7B828C;font-size:10px;line-height:1.5}
+.vyro-auth-security svg{flex-shrink:0;color:#20A66A}
+@media(max-width:420px){.vyro-auth-card{padding:24px 20px}.vyro-auth-shell{padding:14px}}
